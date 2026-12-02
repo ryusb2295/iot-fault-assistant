@@ -8,8 +8,8 @@ const actionKind = (row) => row.actionStatus === 'completed' || row.status === '
 </script>
 <template>
   <div class="table-scroll"><el-table v-loading="loading" :data="rows" class="event-table" empty-text="조건에 맞는 장애 이력이 없습니다" table-layout="fixed">
-    <el-table-column prop="id" label="장애 ID" min-width="145" />
-    <el-table-column prop="deviceId" label="장치 ID" width="90" />
+    <el-table-column prop="id" label="장애 번호" min-width="145" />
+    <el-table-column prop="deviceId" label="설비" width="90" />
     <el-table-column label="장애 유형" min-width="145"><template #default="scope"><StatusBadge :kind="scope.row.type === 'response_delay' ? 'warning' : 'danger'" :label="eventTypes[scope.row.type] || scope.row.type" /></template></el-table-column>
     <el-table-column label="발생 시각" min-width="155"><template #default="scope">{{ formatTime(scope.row.occurredAt) }}</template></el-table-column>
     <el-table-column label="복구 시각" min-width="155"><template #default="scope">{{ formatTime(scope.row.recoveredAt) }}</template></el-table-column>

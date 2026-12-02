@@ -110,7 +110,7 @@ onUnmounted(() => { mounted = false; clearTimeout(pollTimer) })
       <section :class="['panel', 'response-simple__status', event.recoveredAt ? 'is-recovered' : 'is-active']">
         <div><span class="response-simple__label">{{ event.deviceId }} · {{ formatTime(event.occurredAt) }}</span>
           <h3>{{ operatorTitle(event.type) }}</h3>
-          <p>{{ guide?.description ?? '설비 상태를 직접 확인하고 담당자에게 알려주세요.' }}</p>
+          <p>{{ event.recoveredAt ? `${formatTime(event.recoveredAt)}에 다시 연결됐어요. 한 일을 아래에 남겨 주세요.` : guide?.description ?? '설비 상태를 직접 확인하고 담당자에게 알려주세요.' }}</p>
         </div>
         <strong>{{ event.recoveredAt ? '연결 정상화' : '확인 필요' }}</strong>
       </section>

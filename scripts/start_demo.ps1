@@ -38,6 +38,7 @@ $pids += (Start-Process $py -ArgumentList "-m uvicorn backend.main:app --host 12
 
 # 4) Vue dev server
 $pids += (Start-Process "cmd.exe" -ArgumentList "/c npm run dev" -WorkingDirectory (Join-Path $root "frontend") -WindowStyle Minimized -PassThru).Id
+New-Item -ItemType Directory -Force (Join-Path $root "tmp") | Out-Null
 $pids | Set-Content (Join-Path $root "tmp\demo_pids.txt")
 
 # 5) wait for API
