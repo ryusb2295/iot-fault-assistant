@@ -107,7 +107,8 @@ class Repository:
 
     def get_device(self, device_id):
         with self.connection() as db:
-            row = db.execute("SELECT * FROM devices WHERE device_id=?", (device_id,)).fetchone()
+            row = db.execute("""SELECT d.*, (SELECT MIN(received_at) FROM communication_logs l WHERE l.device_id=d.device_id) AS first_seen
+                                FROM devices d WHERE d.device_id=?""", (device_id,)).fetchone()
             return dict(row) if row else None
 
     def list_devices(self):

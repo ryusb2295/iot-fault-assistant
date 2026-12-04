@@ -455,3 +455,16 @@ def test_request_lost_to_device_restart_is_not_a_delay(system):
     engine.tick()
     assert repo.list_events() == []
     assert "in-flight" in engine.pending and engine.pending["in-flight"]["timed_out"]
+
+
+def test_device_reports_first_received_time(tmp_path):
+    from datetime import datetime, timezone
+    from fastapi.testclient import TestClient
+    from backend.db import Repository
+    from backend.main import create_app
+    repo = Repository(tmp_path / "first.sqlite3")
+    client = TestClient(create_app(repo))
+    assert client.get("/api/devices/RPI-01").json()["firstReceivedAt"] is None
+    repo.add_log("RPI-01", "factory/RPI-01/status", "{}", "VALID", datetime(2026, 1, 1, tzinfo=timezone.utc))
+    repo.add_log("RPI-01", "factory/RPI-01/status", "{}", "VALID", datetime(2026, 1, 2, tzinfo=timezone.utc))
+    assert client.get("/api/devices/RPI-01").json()["firstReceivedAt"].startswith("2026-01-01")

@@ -69,7 +69,7 @@ def device_json(row, heartbeat="unknown"):
         "id": row["device_id"], "name": device_name(recent_dict.get("model")),
         "model": recent_dict.get("model"), "cpuTempC": recent_dict.get("cpu_temp_c"),
         "status": effective,
-        "rawStatus": row["status"], "lastReceivedAt": row["last_seen"],
+        "rawStatus": row["status"], "lastReceivedAt": row["last_seen"], "firstReceivedAt": row.get("first_seen"),
         "intervalSeconds": 2, "topic": STATUS_TOPIC,
         "recentMessage": recent,
     }
