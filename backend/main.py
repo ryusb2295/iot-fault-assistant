@@ -150,6 +150,8 @@ def create_app(repo=None):
     def manuals():
         return rag.list_manuals()
 
+    ai_cache = {}
+
     @app.get("/api/events/{event_id}/ai-guidance")
     def ai_guidance(event_id: int):
         row = repository.get_event(event_id)
@@ -158,9 +160,13 @@ def create_app(repo=None):
         logs = repository.get_event_logs(event_id)
         evidence = rag.search(row["fault_type"], f"{row['description']} " + " ".join(
             log["validation_result"] for log in logs[-8:]), limit=AI_EVIDENCE_LIMIT)
-        result = rag.generate(row, logs, evidence, base_url=OLLAMA_BASE_URL,
-                              model=OLLAMA_MODEL, timeout=OLLAMA_TIMEOUT_SECONDS,
-                              num_predict=OLLAMA_NUM_PREDICT)
+        # 같은 장애·같은 로그면 이전 AI 답변을 재사용 (로컬 모델이 느려 재요청마다 수십 초 걸림)
+        key = (event_id, len(logs))
+        result = ai_cache.get(key) or rag.generate(row, logs, evidence, base_url=OLLAMA_BASE_URL,
+                                                    model=OLLAMA_MODEL, timeout=OLLAMA_TIMEOUT_SECONDS,
+                                                    num_predict=OLLAMA_NUM_PREDICT)
+        if result["status"] == "ready":
+            ai_cache[key] = result
         return {"eventId": event_id, "faultType": row["fault_type"], "origin": "ollama" if result["status"] == "ready" else "none",
                 "model": OLLAMA_MODEL if result["status"] == "ready" else None, **result}
 

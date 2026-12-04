@@ -46,7 +46,7 @@ export const getEvent = async (id) => useApi ? (await client.get(`/events/${enco
 // Knowledge documents remain explicitly labeled practice data until phase 3.
 export const getManuals = async () => useApi ? (await client.get('/manuals')).data : copy(manuals)
 export const getCases = async () => copy(cases)
-export const getAiGuidance = async (id) => useApi ? (await client.get(`/events/${encodeURIComponent(id)}/ai-guidance`, { timeout: 65000 })).data : null
+export const getAiGuidance = async (id) => useApi ? (await client.get(`/events/${encodeURIComponent(id)}/ai-guidance`, { timeout: 100000 })).data : null
 export const getEventLogs = (id) => read(`/events/${encodeURIComponent(id)}/logs`, id === 'EVT-20261027-006' ? logs : [])
 export const getRecentActions = () => read('/actions/recent', recentActions)
 // 최근 15분 분 단위 집계 (시연 중 끊긴 구간이 보이도록)

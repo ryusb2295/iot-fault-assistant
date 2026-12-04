@@ -95,5 +95,14 @@ def generate(event, logs, evidence, *, base_url="http://127.0.0.1:11434", model=
         if not answer:
             raise ValueError("Ollama returned an empty answer")
     except (httpx.HTTPError, ValueError, KeyError):
+        basic = fallback_answer(event.get("fault_type"))
+        if basic:
+            return {"status": "fallback", "answer": "AI 응답이 늦어 매뉴얼 기본 안내를 보여드립니다.\n\n" + basic, "sources": evidence}
         return {"status": "unavailable", "answer": "로컬 AI 점검 안내를 생성하지 못했습니다. 기존 장애 판정과 로그는 계속 확인할 수 있습니다.", "sources": evidence}
     return {"status": "ready", "answer": answer, "sources": evidence}
+
+
+def fallback_answer(fault_type, directory=MANUAL_DIR):
+    """Ollama가 없거나 느릴 때 쓰는 유형별 기본 안내: 매뉴얼 원문 그대로, 모델 호출 없음."""
+    found = {item["section"]: item["content"] for item in sections(fault_type, directory)}
+    return "\n\n".join(f"### {name}\n{found[name]}" for name in ("가능한 원인", "점검 순서", "추가 확인") if name in found)

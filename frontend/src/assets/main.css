@@ -289,6 +289,8 @@ code, pre { font-family: Consolas, 'Courier New', monospace; }
 .knowledge-card ol { margin: 11px 0 0; padding-left: 19px; color: #657287; font-size: 13px; line-height: 1.65; }
 .knowledge-card p { margin: 11px 0 0; color: #657287; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .ai-answer { color: #34445a; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.ai-sources { margin-top: 10px; color: #5b6b80; font-size: 12px; line-height: 1.6; }
+.ai-sources span { display: inline-block; margin: 2px 6px 0 0; padding: 1px 6px; border-radius: 4px; background: #eef2f7; font-family: Consolas, monospace; }
 .ai-answer > :first-child { margin-top: 0; }
 .ai-answer > :last-child { margin-bottom: 0; }
 .ai-answer h1, .ai-answer h2, .ai-answer h3 { margin: 20px 0 8px; color: #22344c; font-size: 15px; font-weight: 700; line-height: 1.4; }

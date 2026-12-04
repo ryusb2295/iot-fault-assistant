@@ -55,13 +55,17 @@ def test_event_to_retrieval_to_ollama_api_and_monitoring_survives_failure(tmp_pa
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(rag.httpx, "post", offline)
-    assert client.get(f"/api/events/{event_id}/ai-guidance").json()["status"] == "unavailable"
+    assert client.get(f"/api/events/{event_id}/ai-guidance").json()["status"] == "ready"  # 캐시된 답변 재사용
+    other = repo.create_fault("RPI-01", "CONNECTION_TIMEOUT", now, now, "10초 이상 미수신")
+    basic = client.get(f"/api/events/{other}/ai-guidance").json()
+    assert basic["status"] == "fallback" and basic["origin"] == "none"
+    assert "### 점검 순서" in basic["answer"] and "### 가능한 원인" in basic["answer"]
     assert client.get("/api/health").json()["status"] == "ok"
-    assert client.get("/api/events").json()[0]["faultType"] == "INVALID_MESSAGE"
+    assert "INVALID_MESSAGE" in [e["faultType"] for e in client.get("/api/events").json()]
     assert client.get("/api/events/999999/ai-guidance").status_code == 404
 
     monkeypatch.setattr(rag, "search", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(rag.httpx, "post", lambda *_args, **_kwargs: pytest.fail("model must not run without evidence"))
-    unsupported = client.get(f"/api/events/{event_id}/ai-guidance").json()
+    unsupported = client.get(f"/api/events/{other}/ai-guidance").json()
     assert unsupported["status"] == "no_evidence"
     assert unsupported["origin"] == "none" and unsupported["sources"] == []

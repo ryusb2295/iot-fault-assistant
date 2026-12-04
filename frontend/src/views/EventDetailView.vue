@@ -151,7 +151,10 @@ onUnmounted(() => { mounted = false; clearTimeout(pollTimer) })
             <div class="response-simple__ai"><h3>AI 참고 안내</h3>
               <el-button v-if="dataMode === 'api'" :loading="aiLoading" @click="loadAiGuidance(event.id)">안내 생성</el-button>
               <p v-if="dataMode === 'mock'">실습 모드에서는 AI 안내를 생성하지 않습니다.</p>
-              <div v-else-if="aiGuidance" class="ai-answer scroll-region" v-html="renderedAiAnswer"></div>
+              <template v-else-if="aiGuidance">
+                <div class="ai-answer scroll-region" v-html="renderedAiAnswer"></div>
+                <p v-if="aiGuidance.sources?.length" class="ai-sources">근거: <span v-for="src in aiGuidance.sources" :key="`${src.path}:${src.lineStart}`">{{ src.path }}:{{ src.lineStart }}-{{ src.lineEnd }} ({{ src.section }})</span></p>
+              </template>
               <p v-else>필요할 때 안내를 생성해 확인하세요. 원인 확정은 담당자가 합니다.</p>
             </div>
           </div>
