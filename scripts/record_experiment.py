@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--experiment", required=True, help="실험 이름 (예: ethernet-reconnect-01)")
     parser.add_argument("--notes", default="")
     parser.add_argument("--skip-ai", action="store_true", help="AI 호출 없이 장애 시각만 기록")
+    parser.add_argument("--ai-timeout", type=float, default=70, help="AI 요청 대기 시간(초). 서버 OLLAMA_TIMEOUT_SECONDS보다 길게")
     parser.add_argument("--require-five", action="store_true", help="동일 장애 유형의 서로 다른 5개 ID 요구")
     args = parser.parse_args()
     if len(set(args.event_id)) != len(args.event_id):
@@ -81,7 +82,7 @@ def main():
             row = {"experiment": args.experiment, **record,
                    "ai_response_seconds": "", "ai_status": "not_tested", "notes": args.notes}
             if not args.skip_ai:
-                row["ai_response_seconds"], row["ai_status"] = measure_ai(args.api, record["event_id"])
+                row["ai_response_seconds"], row["ai_status"] = measure_ai(args.api, record["event_id"], args.ai_timeout)
             writer.writerow(row)
     print(f"기록 완료: {args.output} / {len(records)}개 이벤트")
 
