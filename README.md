@@ -6,6 +6,8 @@
 
 가상 장치를 끄면 약 10초 뒤 통신 중단이 표시됩니다. 다시 켜면 복구 시각이 기록되고, 마지막에는 장애 대응 화면이 나옵니다.
 
+**시연 영상:** [mp4 다운로드 (약 1분)](https://github.com/ryusb2295/iot-fault-assistant/raw/main/presentation/video/mock_demo.mp4)
+
 **발표 자료:** [HTML 발표 화면 바로 보기](https://ryusb2295.github.io/iot-fault-assistant/)
 
 | 항목 | 내용 |
