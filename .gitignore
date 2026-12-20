@@ -36,3 +36,6 @@ confidential/
 experiments/results*.csv
 
 .fuse_hidden*
+
+# 다른 프로젝트 임시 폴더
+.tmp-yu-gpa-calculator/
